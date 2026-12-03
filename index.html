@@ -259,6 +259,7 @@ const MEDIAPIPE_CDN = `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@${MEDIA
 // 导出阶段文件名
 const JSON_FILENAME = 'face_capture.json';
 // refineLandmarks 追加的虹膜关键点数量（468 颗基础点 → 478）
+const BASE_LANDMARK_COUNT = 468;
 const IRIS_COUNT = 10;
 
 // ──────────────────────────────────────────────
@@ -272,7 +273,7 @@ let showMesh = true;
 let showDots = false;
 let fpsCounter = { frames: 0, lastTime: performance.now(), value: 0 };
 const EST_FPS = 30;        // estimated FPS for buffer size calculation
-const IRIS_START = 468;    // iris landmark index start (with refineLandmarks)
+const IRIS_START = BASE_LANDMARK_COUNT;  // iris landmark index start (with refineLandmarks)
 const FPS_UPDATE_MS = 500; // FPS 统计刷新间隔
 
 // ──────────────────────────────────────────────
@@ -594,6 +595,8 @@ bufferSlider.addEventListener('input', () => {
   // Trim existing buffer to new size
   const maxFrames = getMaxFrames();
   while (buffer.length > maxFrames) buffer.shift();
+  // 拖动滑块会改变 maxFrames，但 buffer 长度只在录制时增长，
+  // 不主动刷新会让「帧数」统计停在旧值
   updateStats();
 });
 

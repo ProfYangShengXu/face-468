@@ -173,13 +173,18 @@ def load_and_animate(json_path):
 
     mesh_data = bpy.data.meshes.new(f"{MESH_NAME}_data")
     # 从第一帧创建初始顶点
-    first_lm = frames[0]['lm']
+    first_lm = frames[0].get('lm', [])
+    if not first_lm:
+        print(f"[Face468] ❌ 首帧缺少 lm 关键点数据")
+        return
     if len(first_lm) < lm_count:
         print(f"[Face468] ⚠ 首帧仅 {len(first_lm)} 个关键点，少于 meta 声明的 {lm_count}")
         lm_count = len(first_lm)
     # 不创建默认 UV 贴图（tessellation 不是 UV 数据，传给它会让 from_pydata 误解）
     verts = [mediapipe_to_blender(lm) for lm in first_lm]
-    mesh_data.from_pydata(verts, [], tessellation)  # 顶点, 边, 面
+    # 拓扑边索引越界会让 from_pydata 直接抛 IndexError，先过滤
+    edges = [p for p in tessellation if len(p) == 2 and p[0] < len(verts) and p[1] < len(verts)]
+    mesh_data.from_pydata(verts, [], edges)  # 顶点, 边, 面
     mesh_data.update()
 
     mesh_obj = bpy.data.objects.new(MESH_NAME, mesh_data)
