@@ -206,7 +206,7 @@ def load_and_animate(json_path):
     mesh_obj.show_wire = True
     mesh_obj.show_in_front = True
 
-    print(f"[Face468] 网格 {len(verts)} 顶点, {len(tessellation)} 边")
+    print(f"[Face468] 网格 {len(verts)} 顶点, {len(edges)} 边")
 
     # ── 2. 创建 468 个 Empty（用于 Rig 驱动） ──
     print(f"[Face468] 创建 {lm_count} 个 Empty …")
